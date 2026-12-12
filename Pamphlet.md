@@ -127,3 +127,11 @@ public class Walk
         public Region Region { get; set; }
     }
 ```
+
+
+## Model Validation
+
+We need to have model validation on the endpoints that we expose and receive data.
+
+Model validation in ASP.NET Core checks bound input against rules such as required fields, formats and value ranges before an action or page handler runs.
+Use data-annotation attributes or custom validation. Then check ```ModelState``` that is valid with ```[ApiController]```, invalid API model automatically receive 400 BadRequest response.

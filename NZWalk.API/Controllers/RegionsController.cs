@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NZWalk.API.CustomActionFilter;
 using NZWalk.API.Data;
 using NZWalk.API.Models.Domain;
 using NZWalk.API.Models.DTO;
@@ -63,56 +64,44 @@ namespace NZWalk.API.Controllers
         // POST To Create New Region
         // POST: http://localhost:portnumber/api/regions
         [HttpPost]
+        [ValidateModel]
         public async Task<IActionResult> Create([FromBody] AddRegionRequestDto addRegionRequestDto)
         {
-            if (ModelState.IsValid)
-            {
-                // Map/Convert DTO to Domain Model
-                var regionDomainModel = mapper.Map<Region>(addRegionRequestDto);
+            // Map/Convert DTO to Domain Model
+            var regionDomainModel = mapper.Map<Region>(addRegionRequestDto);
 
-                // Use Domain Model to create Region
-                regionDomainModel = await regionRepository.CreateAsync(regionDomainModel);
+            // Use Domain Model to create Region
+            regionDomainModel = await regionRepository.CreateAsync(regionDomainModel);
 
-                // Map Domain model to DTO
-                var regionDto = mapper.Map<RegionDto>(regionDomainModel);
+            // Map Domain model to DTO
+            var regionDto = mapper.Map<RegionDto>(regionDomainModel);
 
-                return CreatedAtAction(
-                    nameof(GetById),           // 1. Action name: "GetById"
-                    new { id = regionDto.Id }, // 2. Route values to fill in the URL
-                    regionDto                  // 3. Response body (JSON)
-                );
-            }
-
-            return BadRequest(ModelState);  
-
-
-
+            return CreatedAtAction(
+                nameof(GetById),           // 1. Action name: "GetById"
+                new { id = regionDto.Id }, // 2. Route values to fill in the URL
+                regionDto                  // 3. Response body (JSON)
+            );
+          
         }
 
         // Update Region
         // PUT: https://localhost:portnumber/api/regions/{id}
         [HttpPut]
         [Route("{id:Guid}")]
+        [ValidateModel]
         public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateRegionRequestDto updateRegionRequestDto)
         {   
-            if (ModelState.IsValid)
+            var regionDomainModel = mapper.Map<Region>(updateRegionRequestDto);
+
+            regionDomainModel = await regionRepository.UpdateAsync(id, regionDomainModel);
+
+            if (regionDomainModel == null)
             {
-                // Map DTO to Domain Model
-                var regionDomainModel = mapper.Map<Region>(updateRegionRequestDto);
-
-                regionDomainModel = await regionRepository.UpdateAsync(id, regionDomainModel);
-
-                if (regionDomainModel == null)
-                {
-                    return NotFound();
-                }
-
-                // Convert Domain Model to DTO & return back to client
-                return Ok(mapper.Map<RegionDto>(regionDomainModel));
+                return NotFound();
             }
 
-            return BadRequest(ModelState);
-
+            // Convert Domain Model to DTO & return back to client
+            return Ok(mapper.Map<RegionDto>(regionDomainModel));
         }
 
         // Delete Region

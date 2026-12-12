@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using NZWalk.API.CustomActionFilter;
 using NZWalk.API.Models.Domain;
 using NZWalk.API.Models.DTO;
 using NZWalk.API.Repositories;
@@ -24,20 +25,16 @@ namespace NZWalk.API.Controllers
         // Create Walk 
         // POST: /api/walks
         [HttpPost]
+        [ValidateModel]
         public async Task<IActionResult> Create([FromBody] AddWalkRequestDto addWalkRequestDto)
         {   
-            if (ModelState.IsValid)
-            {
-                // Map DTO to Domain Model
-                var walkDomainModel = mapper.Map<Walk>(addWalkRequestDto);
+            // Map DTO to Domain Model
+            var walkDomainModel = mapper.Map<Walk>(addWalkRequestDto);
 
-                await walkRepository.CreateAsync(walkDomainModel);
+            await walkRepository.CreateAsync(walkDomainModel);
 
-                // Map Domain Model back to DTO & return the response
-                return Ok(mapper.Map<WalkDto>(walkDomainModel));
-            }
-
-            return BadRequest(ModelState);
+            // Map Domain Model back to DTO & return the response
+            return Ok(mapper.Map<WalkDto>(walkDomainModel));
         }
 
         // GET Walks
@@ -73,28 +70,23 @@ namespace NZWalk.API.Controllers
         // PUT: /api/walks/{id}
         [HttpPut]
         [Route("{id:Guid}")]
+        [ValidateModel]
         public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateWalksRequestDto updateWalksRequestDto)
         {   
-            if (ModelState.IsValid)
+            // Map DTO to Domain Model
+            var walkDomainModel = mapper.Map<Walk>(updateWalksRequestDto);
+
+            // Update Walk using Repository
+            walkDomainModel = await walkRepository.UpdateAsync(id, walkDomainModel);
+
+            // If null, then Walk with the given Id does not exist
+            if (walkDomainModel == null)
             {
-                // Map DTO to Domain Model
-                var walkDomainModel = mapper.Map<Walk>(updateWalksRequestDto);
-
-                // Update Walk using Repository
-                walkDomainModel = await walkRepository.UpdateAsync(id, walkDomainModel);
-
-                // If null, then Walk with the given Id does not exist
-                if (walkDomainModel == null)
-                {
-                    return NotFound();
-                }
-
-                // Map Domain Model back to DTO & return the response
-                return Ok(mapper.Map<WalkDto>(walkDomainModel));
+                return NotFound();
             }
 
-            return BadRequest(ModelState);
-
+            // Map Domain Model back to DTO & return the response
+            return Ok(mapper.Map<WalkDto>(walkDomainModel));
         }
 
         // Delete a Walk By Id
