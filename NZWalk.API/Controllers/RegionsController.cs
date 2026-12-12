@@ -65,20 +65,27 @@ namespace NZWalk.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AddRegionRequestDto addRegionRequestDto)
         {
-            // Map/Convert DTO to Domain Model
-            var regionDomainModel = mapper.Map<Region>(addRegionRequestDto);
+            if (ModelState.IsValid)
+            {
+                // Map/Convert DTO to Domain Model
+                var regionDomainModel = mapper.Map<Region>(addRegionRequestDto);
 
-            // Use Domain Model to create Region
-            regionDomainModel = await regionRepository.CreateAsync(regionDomainModel);
+                // Use Domain Model to create Region
+                regionDomainModel = await regionRepository.CreateAsync(regionDomainModel);
 
-            // Map Domain model to DTO
-            var regionDto = mapper.Map<RegionDto>(regionDomainModel);
+                // Map Domain model to DTO
+                var regionDto = mapper.Map<RegionDto>(regionDomainModel);
 
-            return CreatedAtAction(
-                nameof(GetById),           // 1. Action name: "GetById"
-                new { id = regionDto.Id }, // 2. Route values to fill in the URL
-                regionDto                  // 3. Response body (JSON)
-            );
+                return CreatedAtAction(
+                    nameof(GetById),           // 1. Action name: "GetById"
+                    new { id = regionDto.Id }, // 2. Route values to fill in the URL
+                    regionDto                  // 3. Response body (JSON)
+                );
+            }
+
+            return BadRequest(ModelState);  
+
+
 
         }
 
@@ -87,19 +94,24 @@ namespace NZWalk.API.Controllers
         [HttpPut]
         [Route("{id:Guid}")]
         public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateRegionRequestDto updateRegionRequestDto)
-        {
-            // Map DTO to Domain Model
-            var regionDomainModel = mapper.Map<Region>(updateRegionRequestDto);
-
-            regionDomainModel = await regionRepository.UpdateAsync(id, regionDomainModel);
-            
-            if (regionDomainModel == null)
+        {   
+            if (ModelState.IsValid)
             {
-                return NotFound();
+                // Map DTO to Domain Model
+                var regionDomainModel = mapper.Map<Region>(updateRegionRequestDto);
+
+                regionDomainModel = await regionRepository.UpdateAsync(id, regionDomainModel);
+
+                if (regionDomainModel == null)
+                {
+                    return NotFound();
+                }
+
+                // Convert Domain Model to DTO & return back to client
+                return Ok(mapper.Map<RegionDto>(regionDomainModel));
             }
 
-            // Convert Domain Model to DTO & return back to client
-            return Ok(mapper.Map<RegionDto>(regionDomainModel));
+            return BadRequest(ModelState);
 
         }
 

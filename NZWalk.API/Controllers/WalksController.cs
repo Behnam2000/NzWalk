@@ -25,14 +25,19 @@ namespace NZWalk.API.Controllers
         // POST: /api/walks
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AddWalkRequestDto addWalkRequestDto)
-        {
-            // Map DTO to Domain Model
-            var walkDomainModel = mapper.Map<Walk>(addWalkRequestDto);
+        {   
+            if (ModelState.IsValid)
+            {
+                // Map DTO to Domain Model
+                var walkDomainModel = mapper.Map<Walk>(addWalkRequestDto);
 
-            await walkRepository.CreateAsync(walkDomainModel);
+                await walkRepository.CreateAsync(walkDomainModel);
 
-            // Map Domain Model back to DTO & return the response
-            return Ok(mapper.Map<WalkDto>(walkDomainModel));
+                // Map Domain Model back to DTO & return the response
+                return Ok(mapper.Map<WalkDto>(walkDomainModel));
+            }
+
+            return BadRequest(ModelState);
         }
 
         // GET Walks
@@ -69,21 +74,27 @@ namespace NZWalk.API.Controllers
         [HttpPut]
         [Route("{id:Guid}")]
         public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateWalksRequestDto updateWalksRequestDto)
-        {
-            // Map DTO to Domain Model
-            var walkDomainModel = mapper.Map<Walk>(updateWalksRequestDto);
-
-            // Update Walk using Repository
-            walkDomainModel = await walkRepository.UpdateAsync(id, walkDomainModel);
-
-            // If null, then Walk with the given Id does not exist
-            if (walkDomainModel == null)
+        {   
+            if (ModelState.IsValid)
             {
-                return NotFound();
+                // Map DTO to Domain Model
+                var walkDomainModel = mapper.Map<Walk>(updateWalksRequestDto);
+
+                // Update Walk using Repository
+                walkDomainModel = await walkRepository.UpdateAsync(id, walkDomainModel);
+
+                // If null, then Walk with the given Id does not exist
+                if (walkDomainModel == null)
+                {
+                    return NotFound();
+                }
+
+                // Map Domain Model back to DTO & return the response
+                return Ok(mapper.Map<WalkDto>(walkDomainModel));
             }
 
-            // Map Domain Model back to DTO & return the response
-            return Ok(mapper.Map<WalkDto>(walkDomainModel));
+            return BadRequest(ModelState);
+
         }
 
         // Delete a Walk By Id
