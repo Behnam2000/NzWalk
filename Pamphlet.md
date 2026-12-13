@@ -135,3 +135,24 @@ We need to have model validation on the endpoints that we expose and receive dat
 
 Model validation in ASP.NET Core checks bound input against rules such as required fields, formats and value ranges before an action or page handler runs.
 Use data-annotation attributes or custom validation. Then check ```ModelState``` that is valid with ```[ApiController]```, invalid API model automatically receive 400 BadRequest response.
+
+## Filtering
+
+Filtering is a common requirement in ASP.NET Core web applications where clients want to retrieve Only a subset of data from the server based on a certain criteria.
+
+Filters in ASP.NET Core run code before or after specific stages of MVC or Razor Pages request processing, helping handle cross-cutting tasks such as authorization, logging, caching, and exception handling. Common types include authorization, resource, action, exception, and result filters; endpoint filters are used with Minimal APIs.
+
+- Filter types
+
+    - Authorization:
+    	- Check access early and stop an unauthorized request.
+    - Resource:	
+        -   Run around much of the filter pipeline; useful for caching or short-circuiting before model binding.
+    - Action:
+        - Run before and after an MVC controller action, for tasks such as logging or validation.
+    - Exception:
+    	- Handle exceptions raised during MVC action processing.
+    - Result:
+    	- Run before or after an action result is executed, such as to adjust response details.
+    - Endpoint:
+    	- Add logic around Minimal API endpoint handlers.

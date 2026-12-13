@@ -27,7 +27,7 @@ namespace NZWalk.API.Controllers
         [HttpPost]
         [ValidateModel]
         public async Task<IActionResult> Create([FromBody] AddWalkRequestDto addWalkRequestDto)
-        {   
+        {
             // Map DTO to Domain Model
             var walkDomainModel = mapper.Map<Walk>(addWalkRequestDto);
 
@@ -38,11 +38,11 @@ namespace NZWalk.API.Controllers
         }
 
         // GET Walks
-        // GET: /api/walks
+        // GET: /api/walks?filterOn=Name&filterQuery=Track
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] string? filterOn, [FromQuery] string? filterQuery)
         {
-            var walks = await walkRepository.GetAllAsync();
+            var walks = await walkRepository.GetAllAsync(filterOn, filterQuery);
 
             // Map Domain Models to DTOs & return 
             return Ok(mapper.Map<List<WalkDto>>(walks));
@@ -72,7 +72,7 @@ namespace NZWalk.API.Controllers
         [Route("{id:Guid}")]
         [ValidateModel]
         public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateWalksRequestDto updateWalksRequestDto)
-        {   
+        {
             // Map DTO to Domain Model
             var walkDomainModel = mapper.Map<Walk>(updateWalksRequestDto);
 
