@@ -156,3 +156,24 @@ Filters in ASP.NET Core run code before or after specific stages of MVC or Razor
     	- Run before or after an action result is executed, such as to adjust response details.
     - Endpoint:
     	- Add logic around Minimal API endpoint handlers.
+
+
+## Sorting
+
+Sorting is a common requirement in ASP.NET Core web APIs as when client wants to retrieve data from the server in a specific order.
+
+- Web API sorting:
+    - For APIs, clients can send a query parameter such as ```sortby=rating desc, title asc```.
+    - The server can apply the requested order to an ```iQueryable``` before returning results.
+
+- Approaches: 
+    - Switch over known fields:
+        - No extra package, but each sortable field must be added in code.
+    - Dynamic LINQ:
+        - Accepts field names at runtime but requires a package and validation.
+    - Hand-build expression trees:
+        - avoids an extra package but takes more code to maintain.
+
+Validate requested fields against the entities allowed properties. This helps handle invalid field names safely.
+
+
