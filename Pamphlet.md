@@ -177,3 +177,34 @@ Sorting is a common requirement in ASP.NET Core web APIs as when client wants to
 Validate requested fields against the entities allowed properties. This helps handle invalid field names safely.
 
 
+## Pagination
+
+Pagination is an important feature that is frequently used in ASP.NET Core Web APIs to limit the amount of data returned to the client.
+It allows us to divide large data sets into smaller chunks or pages, which makes it easier for clients to consume nd navigate through the data.
+Pagination in ASP.NET Core returns a large collection in smaller chunks, typically using query parameters such as ```pageNumber``` and ```pageSize```.
+With EF Core, apply a stable sort followed by ```skip()``` and ```take()``` before fetching results; for large data sets, cursor-based **keyset pagination** can be more efficient than **offset pagination**
+
+- Offset pagination:
+    - Apply a stable sort, then EF Core's ```Skip()``` and ```Take()``` before loading the data.
+    - For example, page 2 with 10 records per page skips 10 records and returns next 10.
+    - This approach supports jumping directly to a chosen page, which suits table with page numbers.
+    - At deep pages, the database may need to scan and skip many rows, making requests slower.
+
+- Response metadata:
+    - The page response can include both the requested records and information that helps their client navigate.
+        - ```Items``` -> Records on the current page
+        - ```PageIndex``` -> Current page number
+        - ```TotalPages``` -> Number of pages available
+        - ```HasPreviousPage``` -> Whether earlier page exists
+        - ```HasNextPage``` -> Whether a later page exists
+
+- Keys pagination:
+    - For large datasets or feed-style navigation, cursor-based keyset pagination can be more efficient.
+    - The client sends a value from the last record it received, such as an ID and the API filters for records after that value. 
+    This avoids using a large offset, but does not support jumping directly to an arbitrary page.
+
+- Implementation tips:
+    - Sort consistently before applying pagination.
+    - Use a unique or otherwise stable ordering.
+    - Keep the query as ```iQueryable``` until ```Skip()``` and ```Take()``` are applied. So, filtering and paging run in the database.
+    - Consider keyset pagination when users mainly move forward or backward through a large result set
